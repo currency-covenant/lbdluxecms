@@ -16,6 +16,11 @@ import * as migration_20261027_business_card_payment_links from './20261027_busi
 import * as migration_20261027_shop_cards from './20261027_shop_cards';
 import * as migration_20261028_shop_cards_accent from './20261028_shop_cards_accent';
 import * as migration_20261021_business_card_fields from './20261021_business_card_fields';
+import * as migration_20261113_remove_peptide_type from './20261113_remove_peptide_type';
+import * as migration_20261113_lifewave from './20261113_lifewave';
+import * as migration_20261113_printify_ids from './20261113_printify_ids';
+import * as migration_20261113_merch_settings from './20261113_merch_settings';
+import * as migration_20261113_orders_printify from './20261113_orders_printify';
 
 export const migrations = [
   {
@@ -72,5 +77,30 @@ export const migrations = [
     up: migration_20261028_shop_cards_accent.up,
     down: migration_20261028_shop_cards_accent.down,
     name: '20261028_shop_cards_accent'
+  },
+  {
+    up: migration_20261113_remove_peptide_type.up,
+    down: migration_20261113_remove_peptide_type.down,
+    name: '20261113_remove_peptide_type'
+  },
+  {
+    up: migration_20261113_lifewave.up,
+    down: migration_20261113_lifewave.down,
+    name: '20261113_lifewave'
+  },
+  {
+    up: migration_20261113_printify_ids.up,
+    down: migration_20261113_printify_ids.down,
+    name: '20261113_printify_ids'
+  },
+  {
+    up: migration_20261113_merch_settings.up,
+    down: migration_20261113_merch_settings.down,
+    name: '20261113_merch_settings'
+  },
+  {
+    up: migration_20261113_orders_printify.up,
+    down: migration_20261113_orders_printify.down,
+    name: '20261113_orders_printify'
   },
 ];

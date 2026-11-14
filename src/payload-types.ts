@@ -83,6 +83,7 @@ export interface Config {
     'content-network': ContentNetwork;
     'digital-products': DigitalProduct;
     'fitness-products': FitnessProduct;
+    'lifewave-products': LifewaveProduct;
     'shop-cards': ShopCard;
     media: Media;
     categories: Category;
@@ -139,6 +140,7 @@ export interface Config {
     'content-network': ContentNetworkSelect<false> | ContentNetworkSelect<true>;
     'digital-products': DigitalProductsSelect<false> | DigitalProductsSelect<true>;
     'fitness-products': FitnessProductsSelect<false> | FitnessProductsSelect<true>;
+    'lifewave-products': LifewaveProductsSelect<false> | LifewaveProductsSelect<true>;
     'shop-cards': ShopCardsSelect<false> | ShopCardsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
@@ -173,9 +175,13 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     site: Site;
+    lifewave: Lifewave;
+    'merch-settings': MerchSetting;
   };
   globalsSelect: {
     site: SiteSelect<false> | SiteSelect<true>;
+    lifewave: LifewaveSelect<false> | LifewaveSelect<true>;
+    'merch-settings': MerchSettingsSelect<false> | MerchSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -580,6 +586,10 @@ export interface Order {
   status?: OrderStatus;
   amount?: number | null;
   currency?: 'USD' | null;
+  /**
+   * Set once the order is sent to Printify.
+   */
+  printifyOrderId?: string | null;
   accessToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -591,6 +601,10 @@ export interface Order {
 export interface Product {
   id: number;
   title: string;
+  /**
+   * Set by the Printify sync. Empty for products made outside Printify.
+   */
+  printifyProductId?: string | null;
   description?: {
     root: {
       type: string;
@@ -804,6 +818,10 @@ export interface Variant {
   inventory?: number | null;
   priceInUSDEnabled?: boolean | null;
   priceInUSD?: number | null;
+  /**
+   * Set by the Printify sync. Used to submit orders to Printify.
+   */
+  printifyVariantId?: number | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -1665,7 +1683,7 @@ export interface FitnessProduct {
   /**
    * The primary category in the shop.
    */
-  type: 'program' | 'supplement' | 'peptide';
+  type: 'program' | 'supplement';
   shortDescription?: string | null;
   description?: {
     root: {
@@ -1724,7 +1742,7 @@ export interface FitnessProduct {
    */
   shippingNote?: string | null;
   /**
-   * Legal/research-use text shown on the product page. Required for supplements and peptides.
+   * Legal text shown on the product page. Required for supplements.
    */
   disclaimer?: {
     root: {
@@ -1750,6 +1768,26 @@ export interface FitnessProduct {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lifewave-products".
+ */
+export interface LifewaveProduct {
+  id: number;
+  title: string;
+  /**
+   * The product code from the LifeWave product URL, e.g. 39000.022.009.
+   */
+  sku: string;
+  /**
+   * Optional group label, e.g. "X39" or "Alavida".
+   */
+  productLine?: string | null;
+  coverImage?: (number | null) | Media;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2233,6 +2271,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'fitness-products';
         value: number | FitnessProduct;
+      } | null)
+    | ({
+        relationTo: 'lifewave-products';
+        value: number | LifewaveProduct;
       } | null)
     | ({
         relationTo: 'shop-cards';
@@ -2926,6 +2968,19 @@ export interface FitnessProductsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lifewave-products_select".
+ */
+export interface LifewaveProductsSelect<T extends boolean = true> {
+  title?: T;
+  sku?: T;
+  productLine?: T;
+  coverImage?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shop-cards_select".
  */
 export interface ShopCardsSelect<T extends boolean = true> {
@@ -3256,6 +3311,7 @@ export interface VariantsSelect<T extends boolean = true> {
   inventory?: T;
   priceInUSDEnabled?: T;
   priceInUSD?: T;
+  printifyVariantId?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -3292,6 +3348,7 @@ export interface VariantOptionsSelect<T extends boolean = true> {
  */
 export interface ProductsSelect<T extends boolean = true> {
   title?: T;
+  printifyProductId?: T;
   description?: T;
   gallery?:
     | T
@@ -3385,6 +3442,7 @@ export interface OrdersSelect<T extends boolean = true> {
   status?: T;
   amount?: T;
   currency?: T;
+  printifyOrderId?: T;
   accessToken?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3759,6 +3817,41 @@ export interface Site {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lifewave".
+ */
+export interface Lifewave {
+  id: number;
+  /**
+   * Shown above the LifeWave products. Leave empty to hide it.
+   */
+  promoCode?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The catalog syncs from Printify every day at 00:00 UTC. Add drop times below to sync at those moments too.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "merch-settings".
+ */
+export interface MerchSetting {
+  id: number;
+  lastMidnightSync?: string | null;
+  /**
+   * Each time runs one sync after it passes, then is marked as synced.
+   */
+  dropTimes?:
+    | {
+        at: string;
+        synced?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site_select".
  */
 export interface SiteSelect<T extends boolean = true> {
@@ -3783,6 +3876,33 @@ export interface SiteSelect<T extends boolean = true> {
     | {
         title?: T;
         url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lifewave_select".
+ */
+export interface LifewaveSelect<T extends boolean = true> {
+  promoCode?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "merch-settings_select".
+ */
+export interface MerchSettingsSelect<T extends boolean = true> {
+  lastMidnightSync?: T;
+  dropTimes?:
+    | T
+    | {
+        at?: T;
+        synced?: T;
         id?: T;
       };
   updatedAt?: T;

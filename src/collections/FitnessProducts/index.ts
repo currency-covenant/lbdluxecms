@@ -7,10 +7,10 @@ import { revalidateFitnessProducts, revalidateDelete } from './hooks/revalidateF
 import { slugField } from 'payload'
 
 /**
- * The fitness shop catalog. One collection covers all three product types so the
+ * The shop catalog. One collection covers all product types so the
  * shop is self-contained and a new type doesn't need a new table. v1 only sells
- * `program` (digital, via a Polar checkout link); `supplement` and `peptide`
- * exist so we can show them as "coming soon" and flip them on later.
+ * `program` (digital, via a Polar checkout link); `supplement` exists so we can
+ * show it as "coming soon" and flip it on later.
  *
  * For now `type` is the category. Sub-categories will be a `subcategory` field
  * added once the catalog grows, with product URLs staying stable.
@@ -26,7 +26,7 @@ export const FitnessProducts: CollectionConfig = {
   admin: {
     defaultColumns: ['title', 'type', 'price', 'currency', 'featured', 'updatedAt'],
     useAsTitle: 'title',
-    group: 'Fitness',
+    group: 'Shop',
   },
   fields: [
     {
@@ -48,7 +48,6 @@ export const FitnessProducts: CollectionConfig = {
       options: [
         { label: 'Program', value: 'program' },
         { label: 'Supplement', value: 'supplement' },
-        { label: 'Peptide', value: 'peptide' },
       ],
     },
     {
@@ -192,7 +191,7 @@ export const FitnessProducts: CollectionConfig = {
       label: 'Disclaimer',
       admin: {
         description:
-          'Legal/research-use text shown on the product page. Required for supplements and peptides.',
+          'Legal text shown on the product page. Required for supplements.',
       },
     },
     {

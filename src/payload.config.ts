@@ -18,6 +18,7 @@ import { ContentNetwork } from "./collections/ContentNetwork";
 import { DigitalProducts } from "./collections/DigitalProducts";
 import { ShopCards } from "./collections/ShopCards";
 import { FitnessProducts } from "./collections/FitnessProducts";
+import { LifewaveProducts } from "./collections/LifewaveProducts";
 import { Media } from "./collections/Media";
 import { Categories } from "./collections/Categories";
 import Users from "./collections/Users";
@@ -27,6 +28,9 @@ import { AuditLogs } from "./collections/AuditLogs";
 import { Header } from "./collections/Header";
 import { Footer } from "./collections/Footer";
 import { Site } from "./globals/Site";
+import { Lifewave } from "./globals/Lifewave";
+import { printifySyncEndpoint, printifySyncDueEndpoint } from "./endpoints/printify";
+import { MerchSettings } from "./globals/MerchSettings";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { plugins } from "./plugins";
 import { ecommercePluginConfig } from "./plugins/ecommerce";
@@ -42,8 +46,9 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Pages, Posts, ShelfItems, ShelfCategories, Authors, LinksProfile, ProfileLinks, BusinessCards, ContentNetwork, DigitalProducts, FitnessProducts, ShopCards, Media, Categories, Users, APIKeys, Webhooks, AuditLogs, Header, Footer],
-  globals: [Site],
+  collections: [Pages, Posts, ShelfItems, ShelfCategories, Authors, LinksProfile, ProfileLinks, BusinessCards, ContentNetwork, DigitalProducts, FitnessProducts, LifewaveProducts, ShopCards, Media, Categories, Users, APIKeys, Webhooks, AuditLogs, Header, Footer],
+  globals: [Site, Lifewave, MerchSettings],
+  endpoints: [printifySyncEndpoint, printifySyncDueEndpoint],
   // db: mongooseAdapter({
   //   url: process.env.DATABASE_URL as string,
   // }),

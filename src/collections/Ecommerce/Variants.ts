@@ -9,6 +9,20 @@ export const VariantsCollection: CollectionOverride = ({ defaultCollection }) =>
     ...defaultCollection?.admin,
     group: 'Ecommerce',
   },
+  fields: [
+    ...defaultCollection.fields,
+    {
+      name: 'printifyVariantId',
+      type: 'number',
+      unique: true,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Set by the Printify sync. Used to submit orders to Printify.',
+      },
+    },
+  ],
   hooks: {
     afterChange: [triggerWebhookAfterChange, logAuditAfterChange],
     afterDelete: [triggerWebhookAfterDelete, logAuditAfterDelete],

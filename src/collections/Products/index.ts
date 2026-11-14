@@ -49,6 +49,17 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
   fields: [
     { name: 'title', type: 'text', required: true },
     {
+      name: 'printifyProductId',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Set by the Printify sync. Empty for products made outside Printify.',
+      },
+    },
+    {
       type: 'tabs',
       tabs: [
         {
