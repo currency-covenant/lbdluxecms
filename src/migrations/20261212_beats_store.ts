@@ -129,7 +129,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
     CREATE TABLE "_beats_v_version_licenses" (
       "_order" integer NOT NULL,
       "_parent_id" integer NOT NULL,
-      "id" varchar PRIMARY KEY NOT NULL,
+      "id" serial PRIMARY KEY NOT NULL,
       "type" "enum__beats_v_version_licenses_type",
       "label" varchar,
       "price" numeric,
@@ -138,7 +138,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
       "usage_limits" varchar,
       "polar_product_id" varchar,
       "polar_checkout_link" varchar,
-      "active" boolean DEFAULT true
+      "active" boolean DEFAULT true,
+      "_uuid" varchar
     );
 
     CREATE TABLE "_beats_v_version_genres" (
