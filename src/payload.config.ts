@@ -16,6 +16,9 @@ import { ProfileLinks } from "./collections/ProfileLinks";
 import { BusinessCards } from "./collections/BusinessCards";
 import { ContentNetwork } from "./collections/ContentNetwork";
 import { DigitalProducts } from "./collections/DigitalProducts";
+import { Beats } from "./collections/Beats";
+import { BeatAudio } from "./collections/BeatAudio";
+import { SamplePacks } from "./collections/SamplePacks";
 import { ShopCards } from "./collections/ShopCards";
 import { FitnessProducts } from "./collections/FitnessProducts";
 import { LifewaveProducts } from "./collections/LifewaveProducts";
@@ -31,6 +34,7 @@ import { Site } from "./globals/Site";
 import { Lifewave } from "./globals/Lifewave";
 import { printifySyncEndpoint, printifySyncDueEndpoint } from "./endpoints/printify";
 import { MerchSettings } from "./globals/MerchSettings";
+import { BeatLicenses } from "./globals/BeatLicenses";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { plugins } from "./plugins";
 import { ecommercePluginConfig } from "./plugins/ecommerce";
@@ -46,8 +50,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Pages, Posts, ShelfItems, ShelfCategories, Authors, LinksProfile, ProfileLinks, BusinessCards, ContentNetwork, DigitalProducts, FitnessProducts, LifewaveProducts, ShopCards, Media, Categories, Users, APIKeys, Webhooks, AuditLogs, Header, Footer],
-  globals: [Site, Lifewave, MerchSettings],
+  collections: [Pages, Posts, ShelfItems, ShelfCategories, Authors, LinksProfile, ProfileLinks, BusinessCards, ContentNetwork, DigitalProducts, FitnessProducts, LifewaveProducts, ShopCards, Beats, BeatAudio, SamplePacks, Media, Categories, Users, APIKeys, Webhooks, AuditLogs, Header, Footer],
+  globals: [Site, Lifewave, MerchSettings, BeatLicenses],
   endpoints: [printifySyncEndpoint, printifySyncDueEndpoint],
   // db: mongooseAdapter({
   //   url: process.env.DATABASE_URL as string,
@@ -106,6 +110,14 @@ export default buildConfig({
       collections: {
         media: {
           prefix: "media",
+          disablePayloadAccessControl: true,
+          generateFileURL: ({ filename, prefix }) =>
+            `https://s3.${process.env.S3_REGION}.amazonaws.com/${process.env.S3_BUCKET}/${prefix ? prefix + '/' : ''}${filename}`,
+        },
+        // Voice-tagged beat previews: streamed straight from S3 by the
+        // storefront player. Public like media — a preview is marketing copy.
+        'beat-audio': {
+          prefix: "beat-audio",
           disablePayloadAccessControl: true,
           generateFileURL: ({ filename, prefix }) =>
             `https://s3.${process.env.S3_REGION}.amazonaws.com/${process.env.S3_BUCKET}/${prefix ? prefix + '/' : ''}${filename}`,

@@ -15,6 +15,34 @@ npx tsx scripts/regenerate-media-sizes.ts --cleanup   # delete orphaned size var
 
 The script re-submits each original file through Payload's own upload pipeline, so the document keeps its ID and nothing that references it breaks.
 
+## Beats catalog sync (`pnpm beats:*`)
+
+The beats store (beats.lbdluxe.com) is generated from a local master catalog, default `~/Beats/lbdluxe-catalog` (override with `BEATS_CATALOG_DIR`). See that folder's README for the layout.
+
+```bash
+pnpm beats:check                        # validate + drift report (read-only)
+pnpm beats:push                         # Polar products/files + CMS docs
+pnpm beats:push -- --dry-run            # preview
+pnpm beats:beatstars                    # BeatStars manual-upload bundles
+```
+
+- `push` creates/updates one Polar product per license tier (files attached,
+  checkout links generated), uploads tagged previews + covers into Payload,
+  and upserts the `beats` / `sample-packs` docs — all idempotent via content
+  hashes stored in each item's `.sync.json`.
+- Needs `POLAR_ACCESS_TOKEN` in `.env` (plus `POLAR_ORGANIZATION_ID` when
+  using a user token).
+
+## Collections: beats / sample-packs / beat-audio
+
+- `beats` — instrumentals. `licenses[]` carries tier, price, Polar product id +
+  checkout link; the storefront Buy buttons are disabled while the link is empty.
+- `sample-packs` — sound kits, one Polar product each.
+- `beat-audio` — voice-tagged preview mp3s (S3 prefix `beat-audio/`). Purchased
+  files live in Polar only.
+- Global `beat-licenses` — canonical tier terms; the sync script stamps the same
+  text into the BeatStars upload checklists.
+
 **This example demonstrates how to achieve a multi-tenancy in [Payload](https://payloadcms.com/docs/configuration/collections). Tenants are separated by a `Tenants` collection.**
 
 This example demonstrates how to achieve a multi-tenancy in [Payload](https://github.com/payloadcms/payload). Tenants are separated by a `Tenants` collection.

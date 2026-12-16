@@ -20,6 +20,7 @@ import * as migration_20261113_remove_peptide_type from './20261113_remove_pepti
 import * as migration_20261113_lifewave from './20261113_lifewave';
 import * as migration_20261113_printify_ids from './20261113_printify_ids';
 import * as migration_20261113_merch_settings from './20261113_merch_settings';
+import * as migration_20261212_beats_store from './20261212_beats_store';
 import * as migration_20261113_orders_printify from './20261113_orders_printify';
 
 export const migrations = [
@@ -102,5 +103,10 @@ export const migrations = [
     up: migration_20261113_orders_printify.up,
     down: migration_20261113_orders_printify.down,
     name: '20261113_orders_printify'
+  },
+  {
+    up: migration_20261212_beats_store.up,
+    down: migration_20261212_beats_store.down,
+    name: '20261212_beats_store'
   },
 ];

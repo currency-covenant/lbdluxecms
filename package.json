@@ -14,6 +14,9 @@
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "beats:check": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/beats/sync.ts check",
+    "beats:push": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/beats/sync.ts push",
+    "beats:beatstars": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/beats/sync.ts beatstars",
     "start": "cross-env NODE_OPTIONS='--no-deprecation --max-old-space-size=4096' payload migrate && next start"
   },
   "dependencies": {
@@ -30,6 +33,7 @@
     "@payloadcms/richtext-lexical": "3.85.0",
     "@payloadcms/storage-s3": "^3.85.0",
     "@payloadcms/ui": "3.85.0",
+    "@polar-sh/sdk": "^1.6.0",
     "@tailwindcss/postcss": "^4.3.0",
     "clsx": "^2.1.1",
     "cross-env": "^7.0.3",

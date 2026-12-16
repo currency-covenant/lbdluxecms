@@ -85,6 +85,9 @@ export interface Config {
     'fitness-products': FitnessProduct;
     'lifewave-products': LifewaveProduct;
     'shop-cards': ShopCard;
+    beats: Beat;
+    'beat-audio': BeatAudio;
+    'sample-packs': SamplePack;
     media: Media;
     categories: Category;
     users: User;
@@ -142,6 +145,9 @@ export interface Config {
     'fitness-products': FitnessProductsSelect<false> | FitnessProductsSelect<true>;
     'lifewave-products': LifewaveProductsSelect<false> | LifewaveProductsSelect<true>;
     'shop-cards': ShopCardsSelect<false> | ShopCardsSelect<true>;
+    beats: BeatsSelect<false> | BeatsSelect<true>;
+    'beat-audio': BeatAudioSelect<false> | BeatAudioSelect<true>;
+    'sample-packs': SamplePacksSelect<false> | SamplePacksSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -177,11 +183,13 @@ export interface Config {
     site: Site;
     lifewave: Lifewave;
     'merch-settings': MerchSetting;
+    'beat-licenses': BeatLicense;
   };
   globalsSelect: {
     site: SiteSelect<false> | SiteSelect<true>;
     lifewave: LifewaveSelect<false> | LifewaveSelect<true>;
     'merch-settings': MerchSettingsSelect<false> | MerchSettingsSelect<true>;
+    'beat-licenses': BeatLicensesSelect<false> | BeatLicensesSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1824,6 +1832,246 @@ export interface ShopCard {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Instrumentals sold on beats.lbdluxe.com. Managed by the beats sync script from the local catalog.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beats".
+ */
+export interface Beat {
+  id: number;
+  title: string;
+  shortDescription?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  coverImage?: (number | null) | Media;
+  /**
+   * Voice-tagged MP3 streamed by the storefront player.
+   */
+  previewAudio?: (number | null) | BeatAudio;
+  /**
+   * Filled by the sync script from the preview file.
+   */
+  durationSec?: number | null;
+  bpm?: number | null;
+  musicalKey?:
+    | (
+        | 'C'
+        | 'C#'
+        | 'Db'
+        | 'D'
+        | 'D#'
+        | 'Eb'
+        | 'E'
+        | 'F'
+        | 'F#'
+        | 'Gb'
+        | 'G'
+        | 'G#'
+        | 'Ab'
+        | 'A'
+        | 'A#'
+        | 'Bb'
+        | 'B'
+        | 'Cm'
+        | 'C#m'
+        | 'Dm'
+        | 'D#m'
+        | 'Em'
+        | 'Fm'
+        | 'F#m'
+        | 'Gm'
+        | 'G#m'
+        | 'Am'
+        | 'A#m'
+        | 'Bm'
+      )
+    | null;
+  genres?:
+    | ('trap' | 'drill' | 'hip-hop' | 'rnb' | 'afrobeats' | 'plugg' | 'rage' | 'lo-fi' | 'pop' | 'ambient' | 'other')[]
+    | null;
+  moods?:
+    | ('dark' | 'melodic' | 'energetic' | 'hype' | 'chill' | 'dreamy' | 'sad' | 'aggressive' | 'romantic' | 'hard')[]
+    | null;
+  /**
+   * One row per tier that is for sale. The sync script creates the Polar product and fills the link.
+   */
+  licenses?:
+    | {
+        type: 'mp3-lease' | 'wav-lease' | 'trackout' | 'unlimited' | 'exclusive';
+        /**
+         * Optional override, e.g. "Stems Lease". Defaults to the tier name.
+         */
+        label?: string | null;
+        price: number;
+        currency: 'USD' | 'EUR' | 'GBP';
+        /**
+         * What the buyer downloads, e.g. "Tagged MP3 · 320kbps".
+         */
+        includes?: string | null;
+        /**
+         * Short per-line limits, e.g. "100k streams · 1 music video".
+         */
+        usageLimits?: string | null;
+        /**
+         * Set by the sync script.
+         */
+        polarProductId?: string | null;
+        /**
+         * Set by the sync script. The Buy button is disabled while empty.
+         */
+        polarCheckoutLink?: string | null;
+        /**
+         * Uncheck to hide a tier (e.g. exclusive sold).
+         */
+        active?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Uncheck once the exclusive is sold. The storefront hides the exclusive tier.
+   */
+  exclusiveAvailable?: boolean | null;
+  /**
+   * Optional "also on BeatStars" outbound link for this beat.
+   */
+  beatstarsUrl?: string | null;
+  /**
+   * Optional badge shown on the row/card, e.g. "New".
+   */
+  badge?: string | null;
+  /**
+   * Featured beats sort first on the catalog.
+   */
+  featured?: boolean | null;
+  order?: number | null;
+  /**
+   * Content hash of the source catalog files, written by the sync script.
+   */
+  catalogHash?: string | null;
+  publishedAt?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beat-audio".
+ */
+export interface BeatAudio {
+  id: number;
+  /**
+   * How the file is used. Only previews are streamed on the storefront.
+   */
+  kind?: ('preview' | 'pack-preview') | null;
+  alt?: string | null;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Sound kits sold on beats.lbdluxe.com. Managed by the beats sync script from the local catalog.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sample-packs".
+ */
+export interface SamplePack {
+  id: number;
+  title: string;
+  shortDescription?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  coverImage?: (number | null) | Media;
+  /**
+   * Optional preview loop for the pack.
+   */
+  previewAudio?: (number | null) | BeatAudio;
+  fileCount?: number | null;
+  /**
+   * Display number shown on the card.
+   */
+  totalSamples?: number | null;
+  /**
+   * e.g. "24-bit WAV · AIFF · Rex".
+   */
+  formats?: string | null;
+  /**
+   * Display price. Charged via the Polar checkout link.
+   */
+  price: number;
+  currency: 'USD' | 'EUR' | 'GBP';
+  /**
+   * Set by the sync script.
+   */
+  polarProductId?: string | null;
+  /**
+   * Set by the sync script. The Buy button is disabled while empty.
+   */
+  polarCheckoutLink?: string | null;
+  /**
+   * Optional "also on BeatStars" outbound link for this pack.
+   */
+  beatstarsUrl?: string | null;
+  badge?: string | null;
+  /**
+   * Featured packs sort first on the catalog.
+   */
+  featured?: boolean | null;
+  order?: number | null;
+  /**
+   * Content hash of the source catalog files, written by the sync script.
+   */
+  catalogHash?: string | null;
+  publishedAt?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "api-keys".
  */
@@ -2279,6 +2527,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'shop-cards';
         value: number | ShopCard;
+      } | null)
+    | ({
+        relationTo: 'beats';
+        value: number | Beat;
+      } | null)
+    | ({
+        relationTo: 'beat-audio';
+        value: number | BeatAudio;
+      } | null)
+    | ({
+        relationTo: 'sample-packs';
+        value: number | SamplePack;
       } | null)
     | ({
         relationTo: 'media';
@@ -2993,6 +3253,97 @@ export interface ShopCardsSelect<T extends boolean = true> {
   accentColor?: T;
   order?: T;
   publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beats_select".
+ */
+export interface BeatsSelect<T extends boolean = true> {
+  title?: T;
+  shortDescription?: T;
+  description?: T;
+  coverImage?: T;
+  previewAudio?: T;
+  durationSec?: T;
+  bpm?: T;
+  musicalKey?: T;
+  genres?: T;
+  moods?: T;
+  licenses?:
+    | T
+    | {
+        type?: T;
+        label?: T;
+        price?: T;
+        currency?: T;
+        includes?: T;
+        usageLimits?: T;
+        polarProductId?: T;
+        polarCheckoutLink?: T;
+        active?: T;
+        id?: T;
+      };
+  exclusiveAvailable?: T;
+  beatstarsUrl?: T;
+  badge?: T;
+  featured?: T;
+  order?: T;
+  catalogHash?: T;
+  publishedAt?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beat-audio_select".
+ */
+export interface BeatAudioSelect<T extends boolean = true> {
+  kind?: T;
+  alt?: T;
+  prefix?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sample-packs_select".
+ */
+export interface SamplePacksSelect<T extends boolean = true> {
+  title?: T;
+  shortDescription?: T;
+  description?: T;
+  coverImage?: T;
+  previewAudio?: T;
+  fileCount?: T;
+  totalSamples?: T;
+  formats?: T;
+  price?: T;
+  currency?: T;
+  polarProductId?: T;
+  polarCheckoutLink?: T;
+  beatstarsUrl?: T;
+  badge?: T;
+  featured?: T;
+  order?: T;
+  catalogHash?: T;
+  publishedAt?: T;
+  generateSlug?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3851,6 +4202,41 @@ export interface MerchSetting {
   createdAt?: string | null;
 }
 /**
+ * Default tier names, prices and terms used across the beats store and the BeatStars upload sheets.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beat-licenses".
+ */
+export interface BeatLicense {
+  id: number;
+  /**
+   * One row per tier type. Drives the storefront terms accordion.
+   */
+  tiers?:
+    | {
+        type: 'mp3-lease' | 'wav-lease' | 'trackout' | 'unlimited' | 'exclusive';
+        label?: string | null;
+        /**
+         * Used by the sync script when a beat does not override the price.
+         */
+        defaultPrice?: number | null;
+        includes?: string | null;
+        usageLimits?: string | null;
+        /**
+         * Shown on the licensing section of the storefront.
+         */
+        terms?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Rendered below the terms table (credits, delivery, refunds…).
+   */
+  generalNote?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site_select".
  */
@@ -3905,6 +4291,27 @@ export interface MerchSettingsSelect<T extends boolean = true> {
         synced?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beat-licenses_select".
+ */
+export interface BeatLicensesSelect<T extends boolean = true> {
+  tiers?:
+    | T
+    | {
+        type?: T;
+        label?: T;
+        defaultPrice?: T;
+        includes?: T;
+        usageLimits?: T;
+        terms?: T;
+        id?: T;
+      };
+  generalNote?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -3967,6 +4374,14 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'shop-cards';
           value: number | ShopCard;
+        } | null)
+      | ({
+          relationTo: 'beats';
+          value: number | Beat;
+        } | null)
+      | ({
+          relationTo: 'sample-packs';
+          value: number | SamplePack;
         } | null)
       | ({
           relationTo: 'products';
