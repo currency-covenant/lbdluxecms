@@ -17,6 +17,8 @@
     "beats:check": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/beats/sync.ts check",
     "beats:push": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/beats/sync.ts push",
     "beats:beatstars": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/beats/sync.ts beatstars",
+    "beats:link": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/beats/seed-profile-link.ts",
+    "beats:terms": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/beats/seed-terms.ts",
     "start": "cross-env NODE_OPTIONS='--no-deprecation --max-old-space-size=4096' payload migrate && next start"
   },
   "dependencies": {
