@@ -22,6 +22,6 @@ for (const collection of ['beat-audio', 'media'] as const) {
     console.log('deleted', collection, doc.id, doc.filename)
   }
 }
-const left = await payload.count({ collection: 'beats', draft: true })
+const left = await payload.find({ collection: 'beats', draft: true, limit: 0 })
 console.log('remaining beat docs (incl drafts):', left.totalDocs)
 process.exit(0)
