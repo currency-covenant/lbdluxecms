@@ -9,5 +9,5 @@ for (const collection of ['beats', 'sample-packs', 'beat-audio'] as const) {
   console.log(`${collection}: ok, docs=${n.totalDocs}`)
 }
 const g = await payload.findGlobal({ slug: 'beat-licenses' })
-console.log('beat-licenses global: ok, tiers=', (g as Record<string, unknown>).tiers)
+console.log('beat-licenses global: ok, tiers=', (g as unknown as Record<string, unknown>).tiers)
 process.exit(0)

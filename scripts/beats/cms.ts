@@ -177,10 +177,22 @@ export async function upsertBeatDoc(payload: Payload, input: BeatDocInput): Prom
   }
 
   if (docId) {
-    await payload.update({ collection: 'beats', id: docId, data, draft: false })
+    await payload.update({
+      collection: 'beats',
+      id: docId,
+      data,
+      draft: false,
+      // revalidateTag from next/cache has no store in a CLI run
+      context: { disableRevalidate: true },
+    })
     return docId
   }
-  const created = await payload.create({ collection: 'beats', data, draft: false })
+  const created = await payload.create({
+    collection: 'beats',
+    data,
+    draft: false,
+    context: { disableRevalidate: true },
+  })
   return created.id
 }
 
@@ -227,9 +239,20 @@ export async function upsertPackDoc(payload: Payload, input: PackDocInput): Prom
   }
 
   if (docId) {
-    await payload.update({ collection: 'sample-packs', id: docId, data, draft: false })
+    await payload.update({
+      collection: 'sample-packs',
+      id: docId,
+      data,
+      draft: false,
+      context: { disableRevalidate: true },
+    })
     return docId
   }
-  const created = await payload.create({ collection: 'sample-packs', data, draft: false })
+  const created = await payload.create({
+    collection: 'sample-packs',
+    data,
+    draft: false,
+    context: { disableRevalidate: true },
+  })
   return created.id
 }
